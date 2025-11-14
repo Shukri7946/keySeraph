@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Seraph Hub - Key System</title>
+<style>
+:root {
+  --bg: #0f1724;
+  --card: #0b1220;
+  --accent: #4f46e5;
+  --accent-light: #6366f1;
+  --muted: #9aa4b2;
+  --text: #e6eef6;
+  --success-color: #34d399;
+  --error-color: #ef4444;
+  --info-color: #60a5fa;
+  --warning-color: #f59e0b;
+}
+
+/* General Animations */
+@keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes snowFall {
+  0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+  50% { opacity: 0.6; }
+  100% { transform: translateY(110vh) translateX(50px); opacity: 0; }
+}
+
+* {
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(180deg, #071029 0%, #071826 100%);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  position: relative;
+  padding: 20px;
+}
+
+/* Snowflake Effect */
+.snowflake {
+  position: fixed;
+  top: -10px;
+  color: white;
+  font-size: 10px;
+  user-select: none;
+  pointer-events: none;
+  animation: snowFall linear infinite;
+  opacity: 0.8;
+  text-shadow: 0 0 4px #fff, 0 0 8px #d0e0ff;
+}
+
+.snowflake:nth-child(1) { left: 5%; animation-duration: 12s; animation-delay: 0s; }
+.snowflake:nth-child(2) { left: 15%; animation-duration: 15s; animation-delay: 2s; }
+.snowflake:nth-child(3) { left: 25%; animation-duration: 10s; animation-delay: 1s; }
+.snowflake:nth-child(4) { left: 35%; animation-duration: 18s; animation-delay: 3s; }
+.snowflake:nth-child(5) { left: 45%; animation-duration: 14s; animation-delay: 0.5s; }
+.snowflake:nth-child(6) { left: 55%; animation-duration: 16s; animation-delay: 1.5s; }
+.snowflake:nth-child(7) { left: 65%; animation-duration: 11s; animation-delay: 2.5s; }
+.snowflake:nth-child(8) { left: 75%; animation-duration: 19s; animation-delay: 1s; }
+.snowflake:nth-child(9) { left: 85%; animation-duration: 13s; animation-delay: 0s; }
+.snowflake:nth-child(10) { left: 95%; animation-duration: 17s; animation-delay: 3s; }
+
+/* Container & Cards */
+.container {
+  width: 100%;
+  max-width: 800px;
+  background: linear-gradient(145deg, #0c1230, #0a0e24);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 12px 40px rgba(2,6,23,0.8);
+  border: 1px solid rgba(255,255,255,0.05);
+  position: relative;
+  backdrop-filter: blur(8px);
+  margin: 0 auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .container {
+    padding: 15px;
+    border-radius: 12px;
+  }
+  
+  body {
+    padding: 10px;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 12px;
+  }
+  
+  h1 {
+    font-size: 24px;
+  }
+}
+
+/* Headings & Paragraphs */
+h1 {
+  margin: 0 0 12px 0;
+  font-size: 28px;
+  color: var(--text);
+  letter-spacing: 0.5px;
+  text-align: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+h2 {
+  font-size: 20px;
+  margin: 20px 0 15px;
+  color: var(--text);
+}
+
+p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--muted);
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.tab-btn:hover {
+  color: var(--text);
+  border-color: rgba(255,255,255,0.15);
+  background-color: rgba(255,255,255,0.03);
+}
+
+.tab-btn.active {
+  color: var(--text);
+  background: linear-gradient(90deg, rgba(79,70,229,0.2), rgba(99,102,241,0.1));
+  border-color: var(--accent);
+  box-shadow: 0 3px 14px rgba(79,70,229,0.15);
+}
+
+.tab { 
+  display:none; 
+  padding:12px 0; 
+}
+
+.tab.active { 
+  display:block; 
+}
+
+/* Checkpoint Progress - FIXED LAYOUT */
+.checkpoint-progress {
+  display: flex;
+  justify-content: space-between;
+  margin: 25px 0;
+  position: relative;
+  padding: 0 10px;
+  align-items: flex-start;
+}
+
+.checkpoint-progress::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 10%;
+  right: 10%;
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.progress-bar {
+  position: absolute;
+  top: 20px;
+  left: 10%;
+  height: 3px;
+  background: var(--accent);
+  transform: translateY(-50%);
+  transition: width 0.5s ease;
+  z-index: 2;
+}
+
+.checkpoint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-width: 80px;
+}
+
+.checkpoint-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border: 2px solid rgba(255,255,255,0.1);
+  color: var(--muted);
+  font-weight: bold;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.checkpoint.active .checkpoint-circle {
+  border-color: var(--accent);
+  background: rgba(79,70,229,0.2);
+  color: var(--text);
+  box-shadow: 0 0 15px rgba(79,70,229,0.3);
+}
+
+.checkpoint.completed .checkpoint-circle {
+  border-color: var(--success-color);
+  background: rgba(52,211,153,0.2);
+  color: var(--success-color);
+  box-shadow: 0 0 15px rgba(52,211,153,0.3);
+}
+
+.checkpoint-label {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  max-width: 80px;
+  word-break: break-word;
+  line-height: 1.3;
+}
+
+.checkpoint.active .checkpoint-label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.checkpoint.completed .checkpoint-label {
+  color: var(--success-color);
+  font-weight: 600;
+}
+
+/* Task Cards */
+.task-card {
+  background: linear-gradient(145deg, #121a40, #0e1330);
+  border: 1px solid rgba(79,70,229,0.2);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px rgba(2,6,23,0.5);
+  transition: all 0.3s ease;
+}
+
+.task-card:hover {
+  border-color: var(--accent-light);
+  box-shadow: 0 6px 18px rgba(79,70,229,0.25);
+}
+
+.task-card.completed {
+  border-color: var(--success-color);
+  background: linear-gradient(145deg, rgba(52,211,153,0.05), rgba(52,211,153,0.02));
+}
+
+.task-card.locked {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.task-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+}
+
+.task-status {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.1);
+  color: var(--muted);
+}
+
+.task-status.pending {
+  background: rgba(245,158,11,0.2);
+  color: var(--warning-color);
+}
+
+.task-status.completed {
+  background: rgba(52,211,153,0.2);
+  color: var(--success-color);
+}
+
+.task-description {
+  color: var(--muted);
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.task-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+button {
+  cursor: pointer;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.3s ease;
+}
+
+button:before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+button:hover:before {
+  opacity: 1;
+}
+
+button:hover {
+  background: var(--accent-light);
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.45);
+  transform: translateY(-2px);
+}
+
+button:active { 
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.2); 
+}
+
+button:disabled {
+  background: rgba(79,70,229,0.3);
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Spinner */
+button .spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid rgba(255,255,255,0.5);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: rotate 0.8s linear infinite;
+}
+
+/* Inputs */
+.input-group { 
+  display: flex; 
+  align-items: center; 
+  gap: 10px; 
+  margin-bottom: 12px; 
+  position: relative; 
+}
+
+input {
+  flex-grow: 1;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(0,0,0,0.2);
+  color: var(--text);
+  width: 100%;
+  font-size: 15px;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--accent-light);
+  box-shadow: 0 0 12px rgba(99,102,241,0.6), 0 0 24px rgba(99,102,241,0.3);
+}
+
+input::placeholder { 
+  color: var(--muted); 
+  opacity: 0.7; 
+}
+
+/* Toggle Key Button */
+.toggle-key-visibility {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1em;
+  padding: 5px;
+  z-index: 1;
+}
+
+.toggle-key-visibility:hover { 
+  color: var(--text); 
+}
+
+/* Result Panels */
+.result {
+  margin-top: 22px;
+  padding: 20px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow: inset 0 0 6px rgba(0,0,0,0.25);
+}
+
+.result.hidden { 
+  display:none; 
+}
+
+#validate-result.success { 
+  border-color: var(--success-color); 
+  background: linear-gradient(180deg, rgba(52,211,153,0.05), rgba(52,211,153,0.02)); 
+}
+
+#validate-result.error { 
+  border-color: var(--error-color); 
+  background: linear-gradient(180deg, rgba(239,68,68,0.05), rgba(239,68,68,0.02)); 
+}
+
+/* Pre & Copy Buttons */
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: rgba(0,0,0,0.2);
+  padding: 14px;
+  border-radius: 8px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: 14px;
+  color: #b3ffb3;
+  overflow-x: auto;
+}
+
+pre + button { 
+  margin-top: 10px; 
+  margin-left: auto; 
+  display: block; 
+  width: fit-content; 
+}
+
+/* Footer */
+footer {
+  margin-top: 25px;
+  color: var(--muted);
+  text-align: right;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* Timer Text */
+.timer-text {
+  min-width: 120px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #a5b1fc;
+  user-select: none;
+  text-align: center;
+}
+
+/* Custom Modal */
+.custom-modal-overlay { 
+  position: fixed; 
+  top:0; 
+  left:0; 
+  width:100%; 
+  height:100%; 
+  background: rgba(0,0,0,0.8); 
+  display:flex; 
+  align-items:center; 
+  justify-content:center; 
+  z-index:1000; 
+  opacity:0; 
+  visibility:hidden; 
+  transition: all 0.3s ease; 
+  padding: 20px;
+}
+
+.custom-modal-overlay.visible { 
+  opacity:1; 
+  visibility:visible; 
+}
+
+.custom-modal-content {
+  background: linear-gradient(180deg, #182042, #101530);
+  border: 1px solid rgba(79,70,229,0.5);
+  border-radius: 14px;
+  padding: 30px;
+  box-shadow: 0 0 18px rgba(79,70,229,0.45);
+  text-align:center;
+  max-width:400px;
+  width:100%;
+  transform: translateY(-12px);
+  opacity:0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.custom-modal-overlay.visible .custom-modal-content { 
+  transform: translateY(0); 
+  opacity:1; 
+}
+
+.custom-modal-content h3 { 
+  margin-top:0; 
+  color:var(--text); 
+  font-size:21px; 
+  margin-bottom:12px; 
+}
+
+.custom-modal-content p { 
+  color: var(--muted); 
+  margin-bottom:22px; 
+  font-size:15px; 
+}
+
+.custom-modal-content button { 
+  padding: 11px 26px; 
+  font-size: 16px; 
+  font-weight:600; 
+  border-radius:10px; 
+  background: var(--accent); 
+  color:white; 
+  border:none; 
+  cursor:pointer; 
+  box-shadow:0 3px 12px rgba(79,70,229,0.35);
+}
+
+.custom-modal-content button:hover { 
+  background: var(--accent-light); 
+  box-shadow:0 6px 18px rgba(79,70,229,0.45); 
+}
+
+/* History Tab Scrollbar & Items */
+#key-history-list {
+  list-style:none;
+  padding:0;
+  margin-top:20px;
+  max-height:300px;
+  overflow-y:auto;
+}
+
+#key-history-list::-webkit-scrollbar { 
+  width:8px; 
+}
+
+#key-history-list::-webkit-scrollbar-track { 
+  background:#1e293b; 
+  border-radius:4px; 
+}
+
+#key-history-list::-webkit-scrollbar-thumb { 
+  background:var(--accent); 
+  border-radius:4px; 
+}
+
+#key-history-list::-webkit-scrollbar-thumb:hover { 
+  background:var(--accent-light); 
+}
+
+#key-history-list li {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--text);
+  display:flex;
+  flex-direction: column;
+  gap: 6px;
+  word-break: break-all;
+}
+
+#key-history-list li .key-value { 
+  font-family: 'Cascadia Code', monospace; 
+  color:#8aff8a; 
+  font-size:13px; 
+}
+
+#key-history-list li .status-tag { 
+  font-size:0.8em; 
+  padding:4px 10px; 
+  border-radius:5px; 
+  color:white; 
+  width: fit-content; 
+}
+
+#key-history-list li .status-tag.valid { 
+  background-color: var(--success-color); 
+}
+
+#key-history-list li .status-tag.invalid { 
+  background-color: var(--error-color); 
+}
+
+#key-history-list li .status-tag.generated { 
+  background-color: var(--info-color); 
+}
+
+#key-history-list li .timestamp {
+  font-size: 0.75em;
+  color: var(--muted);
+  text-align: right;
+  margin-top: 5px;
+}
+
+#clear-history-btn {
+  margin-top: 15px;
+  background: #dc2626;
+  color: white;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+#clear-history-btn:hover {
+  background: #ef4444;
+}
+
+/* Rate limit message styling */
+.rate-limit-message {
+  color: var(--error-color);
+  font-size: 13px;
+  text-align: center;
+  margin-top: 15px;
+  font-weight: 500;
+}
+
+/* User ID display styling */
+.user-id-display {
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Verification status */
+.verification-status {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-left: 10px;
+}
+
+.verification-status.verifying {
+  background: rgba(245,158,11,0.2);
+  color: var(--warning-color);
+}
+
+.verification-status.verified {
+  background: rgba(52,211,153,0.2);
+  color: var(--success-color);
+}
+
+.verification-status.failed {
+  background: rgba(239,68,68,0.2);
+  color: var(--error-color);
+}
+
+/* Task completion section */
+#task-completion-section {
+  background: linear-gradient(145deg, rgba(52,211,153,0.1), rgba(52,211,153,0.05));
+  border: 1px solid var(--success-color);
+  border-radius: 12px;
+  padding: 25px;
+  text-align: center;
+  margin-top: 20px;
+  box-shadow: 0 4px 15px rgba(52,211,153,0.2);
+}
+
+#task-completion-section h2 {
+  color: var(--success-color);
+  margin-top: 0;
+}
+
+#task-completion-section p {
+  color: var(--text);
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 600px) {
+  .checkpoint-progress {
+    padding: 0 5px;
+  }
+  
+  .checkpoint-circle {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+  
+  .checkpoint-label {
+    font-size: 10px;
+    max-width: 60px;
+  }
+  
+  .task-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .task-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+  
+  .task-actions button {
+    width: 100%;
+  }
+  
+  .tabs {
+    gap: 5px;
+  }
+  
+  .tab-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+
+/* Mobile-specific fixes */
+@media (max-width: 480px) {
+  h1 {
+    font-size: 22px;
+  }
+  
+  .container {
+    padding: 10px;
+  }
+  
+  .task-card {
+    padding: 15px;
+  }
+  
+  .custom-modal-content {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Seraph Hub - Multi-Checkpoint Key System</h1>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="get">Get Key</button>
+      <button class="tab-btn" data-tab="validate">Validate Key</button>
+      <button class="tab-btn" data-tab="history">Key History</button>
+    </div>
+
+    <div id="tab-get" class="tab active">
+      <div id="task-instructions">
+        <p>Complete all checkpoints below to generate a key. You must complete them in order.</p>
+      </div>
+      
+      <p id="client-ip-info" class="user-id-display hidden"></p>
+      <p id="user-id-display" class="user-id-display hidden"></p>
+      
+      <div id="task-and-get-section">
+        <!-- Checkpoint Progress -->
+        <div class="checkpoint-progress">
+          <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+          <div class="checkpoint active" id="checkpoint-1">
+            <div class="checkpoint-circle">1</div>
+            <div class="checkpoint-label">Work.ink</div>
+          </div>
+          <div class="checkpoint" id="checkpoint-2">
+            <div class="checkpoint-circle">2</div>
+            <div class="checkpoint-label">Linkvertise</div>
+          </div>
+          <div class="checkpoint" id="checkpoint-3">
+            <div class="checkpoint-circle">3</div>
+            <div class="checkpoint-label">LootLab</div>
+          </div>
+        </div>
+
+        <!-- Task Cards -->
+        <div class="task-card" id="task-1">
+          <div class="task-header">
+            <h3 class="task-title">Checkpoint 1: Work.ink</h3>
+            <span class="task-status pending">Pending</span>
+          </div>
+          <p class="task-description">Complete the Work.ink task to unlock the next checkpoint.</p>
+          <div class="task-actions">
+            <button id="btn-task-1" class="btn-task">Start Task</button>
+            <span class="timer-text" id="timer-1"></span>
+            <span class="verification-status" id="verify-1"></span>
+          </div>
+        </div>
+
+        <div class="task-card locked" id="task-2">
+          <div class="task-header">
+            <h3 class="task-title">Checkpoint 2: Linkvertise</h3>
+            <span class="task-status">Locked</span>
+          </div>
+          <p class="task-description">Complete the Linkvertise task to unlock the final checkpoint.</p>
+          <div class="task-actions">
+            <button id="btn-task-2" class="btn-task" disabled>Start Task</button>
+            <span class="timer-text" id="timer-2"></span>
+            <span class="verification-status" id="verify-2"></span>
+          </div>
+        </div>
+
+        <div class="task-card locked" id="task-3">
+          <div class="task-header">
+            <h3 class="task-title">Checkpoint 3: LootLab</h3>
+            <span class="task-status">Locked</span>
+          </div>
+          <p class="task-description">Complete the LootLab task to receive your key.</p>
+          <div class="task-actions">
+            <button id="btn-task-3" class="btn-task" disabled>Start Task</button>
+            <span class="timer-text" id="timer-3"></span>
+            <span class="verification-status" id="verify-3"></span>
+          </div>
+        </div>
+
+        <div id="task-completion-section" style="display: none;">
+          <h2>All Checkpoints Completed!</h2>
+          <p>You have successfully completed all checkpoints. Your key is ready.</p>
+          <button id="btn-get-key">Get Key</button>
+        </div>
+      </div>
+
+      <div id="get-result" class="result hidden">
+        <label>Generated Key:</label>
+        <pre id="generated-key"></pre>
+        <button id="btn-copy-key" class="copy-button">Copy Key</button>
+        <p id="tier-info"></p>
+        <p id="created-info"></p>
+        <p id="expires-info"></p>
+      </div>
+    </div>
+
+    <div id="tab-validate" class="tab">
+      <p>Paste a key to check whether it is valid.</p>
+      <div class="input-group">
+        <input id="key-input" placeholder="Paste key here" type="password" />
+        <button id="toggle-key-visibility" class="toggle-key-visibility">
+            👁️
+        </button>
+      </div>
+      <div style="margin-bottom: 12px; display:flex; gap:10px; flex-wrap: wrap;">
+        <button id="btn-validate" style="flex-grow:1;">Validate</button>
+        <button id="btn-clear-key" class="clear-button" style="background-color: #64748b;">Clear</button>
+      </div>
+
+      <div id="validate-result" class="result hidden">
+        <p id="validate-message"></p>
+        <pre id="validate-data"></pre>
+      </div>
+    </div>
+
+    <div id="tab-history" class="tab">
+        <p>Recent key activity</p>
+        <ul id="key-history-list">
+            <p id="no-history-message" style="text-align: center; color: var(--muted);">No key history found.</p>
+        </ul>
+        <button id="clear-history-btn">Clear History</button>
+    </div>
+
+    <footer>
+     <small>Key System — Multi-Checkpoint Implementation</small>
+    </footer>
+  </div>
+
+  <!-- Custom Modal HTML -->
+  <div id="custom-alert-modal" class="custom-modal-overlay">
+      <div class="custom-modal-content">
+          <h3 id="modal-title"></h3>
+          <p id="modal-message"></p>
+          <button id="modal-ok-btn">OK</button>
+      </div>
+  </div>
+
+  <script type="module">
+    // Firebase SDK imports
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, query, orderBy, getDocs, deleteDoc, doc, onSnapshot, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyCSLws8NurXOXz_cmv3W9m2F68KU5Ysbak",
+      authDomain: "newkey-a32b0.firebaseapp.com",
+      databaseURL: "https://newkey-a32b0-default-rtdb.firebaseio.com",
+      projectId: "newkey-a32b0",
+      storageBucket: "newkey-a32b0.firebasestorage.app",
+      messagingSenderId: "824817343629",
+      appId: "1:824817343629:web:db313996a6439f773196c4",
+      measurementId: "G-7SFVD7ZL15"
+    };
+
+    // IMPORTANT: Update this to your actual API endpoint
+    const apiRoot = 'http://localhost:3000'; // Replace with your actual API URL
+    
+    const appId = 'seraph-hub-app';
+
+    let app;
+    let db;
+    let auth;
+    let userId = null;
+    let isAuthReady = false;
+    let historyRefreshInterval = null;
+
+    // Checkpoint System State
+    const checkpointState = {
+      currentCheckpoint: 1,
+      completedCheckpoints: [],
+      taskTimers: {},
+      taskWindows: {},
+      taskCheckIntervals: {}
+    };
+
+    // DOM Elements
+    const userIdDisplay = document.getElementById('user-id-display');
+    const clientIpInfo = document.getElementById('client-ip-info');
+    const taskAndGetSection = document.getElementById('task-and-get-section');
+    
+    // Checkpoint Elements
+    const progressBar = document.getElementById('progress-bar');
+    const checkpoints = [
+      document.getElementById('checkpoint-1'),
+      document.getElementById('checkpoint-2'),
+      document.getElementById('checkpoint-3')
+    ];
+    const tasks = [
+      document.getElementById('task-1'),
+      document.getElementById('task-2'),
+      document.getElementById('task-3')
+    ];
+    const taskButtons = [
+      document.getElementById('btn-task-1'),
+      document.getElementById('btn-task-2'),
+      document.getElementById('btn-task-3')
+    ];
+    const taskTimers = [
+      document.getElementById('timer-1'),
+      document.getElementById('timer-2'),
+      document.getElementById('timer-3')
+    ];
+    const verificationStatus = [
+      document.getElementById('verify-1'),
+      document.getElementById('verify-2'),
+      document.getElementById('verify-3')
+    ];
+    const taskCompletionSection = document.getElementById('task-completion-section');
+    const btnGetKey = document.getElementById('btn-get-key');
+    const getResult = document.getElementById('get-result');
+    const generatedKey = document.getElementById('generated-key');
+    const tierInfo = document.getElementById('tier-info');
+    const createdInfo = document.getElementById('created-info');
+    const expiresInfo = document.getElementById('expires-info');
+    const btnCopyKey = document.getElementById('btn-copy-key');
+    const btnValidate = document.getElementById('btn-validate');
+    const validateResult = document.getElementById('validate-result');
+    const validateMessage = document.getElementById('validate-message');
+    const validateData = document.getElementById('validate-data');
+    const keyInput = document.getElementById('key-input');
+    const btnClearKey = document.getElementById('btn-clear-key');
+    const toggleKeyVisibilityBtn = document.getElementById('toggle-key-visibility');
+    const keyHistoryList = document.getElementById('key-history-list');
+    const clearHistoryBtn = document.getElementById('clear-history-btn');
+    const noHistoryMessage = document.getElementById('no-history-message');
+    const customAlertModal = document.getElementById('custom-alert-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalMessage = document.getElementById('modal-message');
+    const modalOkBtn = document.getElementById('modal-ok-btn');
+
+    // Task URLs - REPLACE WITH YOUR ACTUAL TASK URLs
+    const taskUrls = [
+      'https://work.ink/seraph-hub-task-1',
+      'https://linkvertise.com/seraph-hub-task-2', 
+      'https://lootlab.com/seraph-hub-task-3'
+    ];
+
+    // Task durations in seconds
+    const taskDurations = [50, 60, 70];
+
+    // Initialize Firebase and authenticate
+    async function initializeFirebase() {
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    userId = user.uid;
+                    isAuthReady = true;
+                    userIdDisplay.textContent = `User ID: ${userId}`;
+                    userIdDisplay.classList.remove('hidden');
+                    console.log("Firebase authenticated. User ID:", userId);
+                    
+                    if (document.querySelector('.tab-btn[data-tab="history"]').classList.contains('active')) {
+                        renderKeyHistory();
+                    }
+                    checkExistingKeyOnLoad();
+                    loadCheckpointProgress();
+                } else {
+                    userId = null;
+                    isAuthReady = false;
+                    userIdDisplay.classList.add('hidden');
+                    console.log("Firebase not authenticated. Signing in anonymously...");
+                    try {
+                        await signInAnonymously(auth);
+                    } catch (error) {
+                        console.error("Firebase anonymous sign-in failed:", error);
+                        showAlert("Authentication Error", "Failed to authenticate with Firebase. Key history may not be saved. " + error.message);
+                    }
+                }
+            });
+        } catch (error) {
+            console.error("Firebase initialization failed:", error);
+            showAlert("Initialization Error", "Failed to initialize Firebase. Key history will not be available. " + error.message);
+        }
+    }
+
+    initializeFirebase();
+
+    // Custom Alert Modal
+    function showAlert(title, message) {
+        modalTitle.textContent = title;
+        modalMessage.textContent = message;
+        customAlertModal.classList.add('visible');
+    }
+    
+    modalOkBtn.addEventListener('click', () => {
+        customAlertModal.classList.remove('visible');
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+
+        if (tab === 'history' && isAuthReady) {
+            renderKeyHistory();
+            if (!historyRefreshInterval) {
+                historyRefreshInterval = setInterval(renderKeyHistory, 30000);
+            }
+        } else {
+            if (historyRefreshInterval) {
+                clearInterval(historyRefreshInterval);
+                historyRefreshInterval = null;
+            }
+        }
+      });
+    });
+
+    // Checkpoint System Functions - COMPLETELY FIXED
+    function loadCheckpointProgress() {
+      const savedProgress = localStorage.getItem('seraphHubCheckpointProgress');
+      if (savedProgress) {
+        try {
+          const progress = JSON.parse(savedProgress);
+          checkpointState.completedCheckpoints = progress.completedCheckpoints || [];
+          checkpointState.currentCheckpoint = progress.currentCheckpoint || 1;
+          
+          // Validate the state to prevent inconsistencies
+          validateCheckpointState();
+          
+          // Update UI based on saved progress
+          updateCheckpointUI();
+          
+          if (checkpointState.completedCheckpoints.length === 3) {
+            showCompletionSection();
+          }
+        } catch (e) {
+          console.error("Error loading checkpoint progress:", e);
+          resetCheckpointProgress();
+        }
+      }
+    }
+
+    function validateCheckpointState() {
+      // Ensure completed checkpoints are in order and current checkpoint is correct
+      const maxCompleted = Math.max(...checkpointState.completedCheckpoints, 0);
+      checkpointState.currentCheckpoint = Math.max(maxCompleted + 1, 1);
+      
+      // Remove any checkpoints that are beyond the current progression
+      checkpointState.completedCheckpoints = checkpointState.completedCheckpoints.filter(
+        cp => cp < checkpointState.currentCheckpoint
+      );
+    }
+
+    function resetCheckpointProgress() {
+      checkpointState.currentCheckpoint = 1;
+      checkpointState.completedCheckpoints = [];
+      saveCheckpointProgress();
+      updateCheckpointUI();
+    }
+
+    function updateCheckpointUI() {
+      // Reset all checkpoints first
+      checkpoints.forEach((checkpoint, index) => {
+        checkpoint.classList.remove('active', 'completed');
+        tasks[index].classList.add('locked');
+        tasks[index].classList.remove('completed', 'active');
+        taskButtons[index].disabled = true;
+        
+        const taskStatus = tasks[index].querySelector('.task-status');
+        taskStatus.textContent = 'Locked';
+        taskStatus.className = 'task-status';
+        verificationStatus[index].textContent = '';
+        verificationStatus[index].className = 'verification-status';
+        taskTimers[index].textContent = '';
+      });
+      
+      // Mark completed checkpoints
+      checkpointState.completedCheckpoints.forEach(checkpointNumber => {
+        const index = checkpointNumber - 1;
+        if (index >= 0 && index < 3) {
+          checkpoints[index].classList.add('completed');
+          tasks[index].classList.remove('locked');
+          tasks[index].classList.add('completed');
+          taskButtons[index].disabled = true;
+          
+          const taskStatus = tasks[index].querySelector('.task-status');
+          taskStatus.textContent = 'Completed';
+          taskStatus.className = 'task-status completed';
+          verificationStatus[index].textContent = 'Verified ✓';
+          verificationStatus[index].className = 'verification-status verified';
+          taskTimers[index].textContent = 'Completed';
+        }
+      });
+      
+      // Mark current active checkpoint
+      if (checkpointState.currentCheckpoint <= 3) {
+        const currentIndex = checkpointState.currentCheckpoint - 1;
+        if (currentIndex >= 0 && currentIndex < 3) {
+          checkpoints[currentIndex].classList.add('active');
+          tasks[currentIndex].classList.remove('locked');
+          taskButtons[currentIndex].disabled = false;
+          
+          const taskStatus = tasks[currentIndex].querySelector('.task-status');
+          taskStatus.textContent = 'Pending';
+          taskStatus.className = 'task-status pending';
+        }
+      }
+      
+      updateProgressBar();
+    }
+
+    function saveCheckpointProgress() {
+      localStorage.setItem('seraphHubCheckpointProgress', JSON.stringify({
+        completedCheckpoints: checkpointState.completedCheckpoints,
+        currentCheckpoint: checkpointState.currentCheckpoint
+      }));
+    }
+
+    function startTask(taskIndex) {
+      if (taskIndex !== checkpointState.currentCheckpoint - 1) {
+        showAlert('Checkpoint Locked', 'You must complete the previous checkpoint first.');
+        return;
+      }
+
+      const taskWindow = window.open(taskUrls[taskIndex], '_blank', 'width=800,height=600');
+      if (!taskWindow) {
+        showAlert('Popup Blocked', 'Please allow popups for this site to complete the task.');
+        return;
+      }
+
+      checkpointState.taskWindows[taskIndex] = taskWindow;
+      taskButtons[taskIndex].disabled = true;
+      taskButtons[taskIndex].textContent = 'In Progress...';
+      updateVerificationStatus(taskIndex, 'verifying');
+      
+      startTaskTimer(taskIndex);
+      startTaskCompletionCheck(taskIndex, taskWindow);
+    }
+
+    function startTaskTimer(taskIndex) {
+      let timeLeft = taskDurations[taskIndex];
+      taskTimers[taskIndex].textContent = `Time left: ${timeLeft}s`;
+      
+      // Clear any existing timer
+      if (checkpointState.taskTimers[taskIndex]) {
+        clearInterval(checkpointState.taskTimers[taskIndex]);
+      }
+      
+      checkpointState.taskTimers[taskIndex] = setInterval(() => {
+        timeLeft--;
+        taskTimers[taskIndex].textContent = `Time left: ${timeLeft}s`;
+        
+        if (timeLeft <= 0) {
+          clearInterval(checkpointState.taskTimers[taskIndex]);
+          taskTimers[taskIndex].textContent = 'Time expired';
+          
+          // Close the task window if it's still open
+          if (checkpointState.taskWindows[taskIndex] && !checkpointState.taskWindows[taskIndex].closed) {
+            checkpointState.taskWindows[taskIndex].close();
+          }
+          
+          // Stop checking for completion
+          if (checkpointState.taskCheckIntervals[taskIndex]) {
+            clearInterval(checkpointState.taskCheckIntervals[taskIndex]);
+          }
+          
+          // Reset task state
+          taskButtons[taskIndex].textContent = 'Start Task';
+          taskButtons[taskIndex].disabled = false;
+          updateVerificationStatus(taskIndex, 'failed');
+          
+          showAlert('Task Failed', `Checkpoint ${taskIndex + 1} failed: Time expired. Please try again.`);
+        }
+      }, 1000);
+    }
+
+    function startTaskCompletionCheck(taskIndex, taskWindow) {
+      // Clear any existing check interval
+      if (checkpointState.taskCheckIntervals[taskIndex]) {
+        clearInterval(checkpointState.taskCheckIntervals[taskIndex]);
+      }
+      
+      let checkCount = 0;
+      const maxChecks = taskDurations[taskIndex]; // Check once per second for the duration
+      
+      checkpointState.taskCheckIntervals[taskIndex] = setInterval(() => {
+        checkCount++;
+        
+        // Check if window was closed (user completed the task)
+        if (taskWindow.closed) {
+          clearInterval(checkpointState.taskCheckIntervals[taskIndex]);
+          clearInterval(checkpointState.taskTimers[taskIndex]);
+          
+          // Simulate API verification - REPLACE WITH REAL API CALL
+          setTimeout(() => {
+            // In production, make actual API call to verify task completion
+            verifyTaskCompletionAPI(taskIndex)
+              .then(success => {
+                if (success) {
+                  completeTask(taskIndex);
+                } else {
+                  handleTaskFailure(taskIndex, 'Task verification failed. Please try again.');
+                }
+              })
+              .catch(error => {
+                handleTaskFailure(taskIndex, 'Verification error: ' + error.message);
+              });
+          }, 2000);
+          
+          return;
+        }
+        
+        // Stop checking if we've reached max checks
+        if (checkCount >= maxChecks) {
+          clearInterval(checkpointState.taskCheckIntervals[taskIndex]);
+        }
+      }, 1000);
+    }
+
+    // REAL TASK VERIFICATION - REPLACE WITH YOUR ACTUAL API CALLS
+    async function verifyTaskCompletionAPI(taskIndex) {
+      try {
+        // This is where you would make actual API calls to verify task completion
+        // For now, we'll simulate API verification with 85% success rate
+        
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 2000));
+        
+        // Simulate API response - 85% success rate
+        return Math.random() < 0.85;
+      } catch (error) {
+        console.error('Verification API error:', error);
+        return false;
+      }
+    }
+
+    function completeTask(taskIndex) {
+      // Clear timers and intervals
+      clearInterval(checkpointState.taskTimers[taskIndex]);
+      clearInterval(checkpointState.taskCheckIntervals[taskIndex]);
+      
+      taskTimers[taskIndex].textContent = 'Completed!';
+      taskButtons[taskIndex].textContent = 'Completed';
+      taskButtons[taskIndex].disabled = true;
+      tasks[taskIndex].classList.add('completed');
+      updateVerificationStatus(taskIndex, 'verified');
+      
+      const taskStatus = tasks[taskIndex].querySelector('.task-status');
+      taskStatus.textContent = 'Completed';
+      taskStatus.className = 'task-status completed';
+      
+      completeCheckpoint(taskIndex + 1);
+      
+      if (checkpointState.currentCheckpoint < 3) {
+        checkpointState.currentCheckpoint++;
+        unlockCheckpoint(checkpointState.currentCheckpoint);
+      } else {
+        showCompletionSection();
+      }
+      
+      saveCheckpointProgress();
+      showAlert('Task Completed', `Checkpoint ${taskIndex + 1} completed successfully!`);
+    }
+
+    function handleTaskFailure(taskIndex, error = 'Task not completed') {
+      // Clear timers and intervals
+      clearInterval(checkpointState.taskTimers[taskIndex]);
+      clearInterval(checkpointState.taskCheckIntervals[taskIndex]);
+      
+      taskTimers[taskIndex].textContent = 'Failed';
+      taskButtons[taskIndex].textContent = 'Retry Task';
+      taskButtons[taskIndex].disabled = false;
+      updateVerificationStatus(taskIndex, 'failed');
+      
+      showAlert('Task Failed', `Checkpoint ${taskIndex + 1} failed: ${error}. Please try again.`);
+    }
+
+    function updateVerificationStatus(taskIndex, status) {
+      const statusElement = verificationStatus[taskIndex];
+      
+      switch(status) {
+        case 'verifying':
+          statusElement.textContent = 'Verifying...';
+          statusElement.className = 'verification-status verifying';
+          break;
+        case 'verified':
+          statusElement.textContent = 'Verified ✓';
+          statusElement.className = 'verification-status verified';
+          break;
+        case 'failed':
+          statusElement.textContent = 'Failed ✗';
+          statusElement.className = 'verification-status failed';
+          break;
+        default:
+          statusElement.textContent = '';
+          statusElement.className = 'verification-status';
+      }
+    }
+
+    function completeCheckpoint(checkpointNumber) {
+      const index = checkpointNumber - 1;
+      checkpoints[index].classList.remove('active');
+      checkpoints[index].classList.add('completed');
+      tasks[index].classList.remove('locked');
+      
+      if (!checkpointState.completedCheckpoints.includes(checkpointNumber)) {
+        checkpointState.completedCheckpoints.push(checkpointNumber);
+      }
+      
+      updateProgressBar();
+    }
+
+    function unlockCheckpoint(checkpointNumber) {
+      const index = checkpointNumber - 1;
+      checkpoints[index].classList.add('active');
+      tasks[index].classList.remove('locked');
+      taskButtons[index].disabled = false;
+      
+      const taskStatus = tasks[index].querySelector('.task-status');
+      taskStatus.textContent = 'Pending';
+      taskStatus.className = 'task-status pending';
+      verificationStatus[index].textContent = '';
+      verificationStatus[index].className = 'verification-status';
+    }
+
+    function updateProgressBar() {
+      const progress = (checkpointState.completedCheckpoints.length / 3) * 100;
+      progressBar.style.width = `${progress}%`;
+    }
+
+    function showCompletionSection() {
+      taskCompletionSection.style.display = 'block';
+      // Hide individual tasks when completion section is shown
+      tasks.forEach(task => {
+        task.style.display = 'none';
+      });
+    }
+
+    // Original Firebase Functions
+    let userIdS = localStorage.getItem('localUserId');
+    if (!userIdS) {
+      userIdS = 'anon-' + crypto.randomUUID();
+      localStorage.setItem('localUserId', userIdS);
+    }
+
+    console.log("Using userId:", userIdS);
+
+    // Fetch client IP on load
+    async function fetchClientIP() {
+      try {
+        const ipResponse = await fetch('https://api.ipify.org?format=json');
+        if (!ipResponse.ok) throw new Error('Failed to fetch IP');
+        const ipData = await ipResponse.json();
+        const ip = ipData.ip;
+
+        clientIpInfo.textContent = `Your IP: ${ip}`;
+        clientIpInfo.classList.remove('hidden');
+      } catch (err) {
+        clientIpInfo.textContent = `Your IP: Could not fetch`;
+        clientIpInfo.classList.remove('hidden');
+      }
+    }
+
+    // Check for existing valid key on page load and hide tasks if found
+    async function checkExistingKeyOnLoad() {
+      const lastKey = JSON.parse(localStorage.getItem('lastValidKey2'));
+
+      if (lastKey && lastKey.expiresAt <= Date.now()) {
+        localStorage.removeItem('lastValidKey2');
+        taskAndGetSection.style.display = 'block';
+        getResult.classList.add('hidden');
+        return;
+      }
+
+      if (lastKey && lastKey.expiresAt > Date.now()) {
+        generatedKey.textContent = lastKey.key;
+        tierInfo.textContent = `Tier: ${lastKey.meta?.tier || 'default'}`;
+        createdInfo.textContent = `Created: ${new Date(lastKey.createdAt).toLocaleString()}`;
+        expiresInfo.textContent = `Expires: ${new Date(lastKey.expiresAt).toLocaleString()}`;
+        getResult.classList.remove('hidden');
+        taskAndGetSection.style.display = 'none';
+        document.getElementById('task-instructions').style.display = 'none';
+        return;
+      } else {
+        localStorage.removeItem('lastValidKey2');
+      }
+
+      try {
+        const resp = await fetch(`${apiRoot}/get-key?userId=${encodeURIComponent(userIdS)}`);
+        if (!resp.ok) {
+          console.warn('No existing key found or server error');
+          taskAndGetSection.style.display = 'block';
+          getResult.classList.add('hidden');
+          return;
+        }
+
+        const data = await resp.json();
+
+        if (data.hasKey && data.key && data.expiresAt > Date.now()) {
+          generatedKey.textContent = data.key;
+          tierInfo.textContent = `Tier: ${data.meta?.tier || 'default'}`;
+          createdInfo.textContent = `Created: ${new Date(data.createdAt).toLocaleString()}`;
+          expiresInfo.textContent = `Expires: ${new Date(data.expiresAt).toLocaleString()}`;
+          getResult.classList.remove('hidden');
+          taskAndGetSection.style.display = 'none';
+          btnGetKey.disabled = true;
+
+          localStorage.setItem('lastValidKey2', JSON.stringify({
+            key: data.key,
+            token: data.token,
+            createdAt: data.issuedAt,
+            expiresAt: data.expiresAt,
+            meta: data.meta || {}
+          }));
+        } else {
+          taskAndGetSection.style.display = 'block';
+          getResult.classList.add('hidden');
+        }
+      } catch (err) {
+        console.error('Error checking existing key on load:', err);
+        taskAndGetSection.style.display = 'block';
+        getResult.classList.add('hidden');
+      }
+    }
+
+    // Generate key
+    btnGetKey.addEventListener('click', async () => {
+      if (!isAuthReady) {
+        showAlert("Loading...", "Please wait while Firebase initializes.");
+        return;
+      }
+
+      btnGetKey.disabled = true;
+      btnGetKey.innerHTML = 'Requesting... <span class="spinner"></span>';
+      getResult.classList.add('hidden');
+
+      try {
+        const resp = await fetch(`${apiRoot}/issueKey`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: userId,
+            expiresInDays: 1
+          })
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok || !data.success) {
+          throw new Error(data.message || 'Failed to generate key');
+        }
+
+        const tier = data.meta?.tier || 'default';
+        
+        generatedKey.textContent = data.key;
+        tierInfo.textContent = `Tier: ${tier}`;
+        createdInfo.textContent = `Created: ${new Date(data.issuedAt).toLocaleString()}`;
+        
+        const expiryDate = new Date(data.issuedAt + data.expiresInDays * 24 * 60 * 60 * 1000);
+        expiresInfo.textContent = `Expires: ${expiryDate.toLocaleString()}`;
+        
+        getResult.classList.remove('hidden');
+
+        saveKeyHistoryEntry({
+          key: data.key,
+          type: 'generated',
+          createdAt: data.issuedAt,
+          expiresAt: expiryDate.getTime(),
+          meta: data.meta || {},
+          valid: true
+        });
+
+        localStorage.setItem('lastValidKey2', JSON.stringify({
+          key: data.key,
+          createdAt: data.issuedAt,
+          expiresAt: expiryDate.getTime(),
+          meta: data.meta || {}
+        }));
+
+        taskAndGetSection.style.display = 'none';
+
+      } catch (err) {
+        console.error('Key generation failed:', err);
+        showAlert('Failed to Get Key', err.message.includes('Failed to fetch') 
+          ? 'Network error - please check your connection and API endpoint'
+          : 'Failed to get key: ' + err.message
+        );
+      } finally {
+        btnGetKey.disabled = false;
+        btnGetKey.textContent = 'Get Key';
+      }
+    });
+
+    // Copy Key Button
+    btnCopyKey.addEventListener('click', () => {
+        const keyToCopy = generatedKey.textContent;
+        if (keyToCopy) {
+            try {
+                navigator.clipboard.writeText(keyToCopy).then(() => {
+                    showAlert('Copied!', 'The key has been copied to your clipboard.');
+                    btnCopyKey.textContent = 'Copied!';
+                    setTimeout(() => {
+                        btnCopyKey.textContent = 'Copy Key';
+                    }, 2000);
+                });
+            } catch (err) {
+                showAlert('Copy Failed', 'Failed to copy key to clipboard. Please copy manually.');
+                console.error('Copy to clipboard failed:', err);
+            }
+        } else {
+            showAlert('No Key', 'There is no key to copy yet.');
+        }
+    });
+
+    // Toggle Key Visibility
+    toggleKeyVisibilityBtn.addEventListener('click', () => {
+        if (keyInput.type === 'password') {
+            keyInput.type = 'text';
+            toggleKeyVisibilityBtn.textContent = '🙈';
+        } else {
+            keyInput.type = 'password';
+            toggleKeyVisibilityBtn.textContent = '👁️';
+        }
+    });
+
+    // Validate key
+    btnValidate.addEventListener('click', async () => {
+      if (!isAuthReady) {
+        showAlert("Loading...", "Please wait while Firebase initializes.");
+        return;
+      }
+
+      const key = keyInput.value.trim();
+      if (!key) {
+        showAlert('Input Required', 'Please enter a key to validate.');
+        return;
+      }
+
+      btnValidate.disabled = true;
+      btnValidate.innerHTML = 'Checking... <span class="spinner"></span>';
+      validateResult.classList.add('hidden');
+      validateResult.classList.remove('success', 'error');
+
+      try {
+        const resp = await fetch(`${apiRoot}/validateKey`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: key })
+        });
+
+        const data = await resp.json();
+
+        if (data.valid) {
+          validateMessage.textContent = '✅ Valid key';
+          validateResult.classList.add('success');
+        } else {
+          validateMessage.textContent = `❌ Invalid key: ${data.message || 'Unknown error'}`;
+          validateResult.classList.add('error');
+        }
+
+        validateData.textContent = JSON.stringify(data, null, 2);
+
+        saveKeyHistoryEntry({
+          key: key,
+          type: 'validated',
+          valid: !!data.valid,
+          validatedAt: Date.now(),
+          meta: data.meta || {},
+          reason: data.message || '',
+          expiresAt: data.issuedAt ? data.issuedAt + data.expiresInDays * 24 * 60 * 60 * 1000 : 0
+        });
+
+        validateResult.classList.remove('hidden');
+
+      } catch (err) {
+        showAlert('Validation Failed', 'Validation failed: ' + err.message);
+      } finally {
+        btnValidate.disabled = false;
+        btnValidate.textContent = 'Validate';
+      }
+    });
+
+    // Clear Key Input Button
+    btnClearKey.addEventListener('click', () => {
+        keyInput.value = '';
+        validateResult.classList.add('hidden');
+        validateResult.classList.remove('success', 'error');
+        validateMessage.textContent = '';
+        validateData.textContent = '';
+    });
+
+    // Key History Management
+    let keyHistoryUnsubscribe = null;
+    let currentHistoryItems = [];
+
+    function getKeyHistoryCollectionRef() {
+        if (!db || !userId) {
+            console.error("Firestore or User ID not initialized for history.");
+            return null;
+        }
+        return collection(db, `artifacts/${appId}/users/${userId}/keyHistory`);
+    }
+
+    async function saveKeyHistoryEntry(keyData) {
+      if (!isAuthReady) {
+        console.warn("Firebase not ready, cannot save key to history.");
+        return;
+      }
+      const historyRef = getKeyHistoryCollectionRef();
+      if (!historyRef) return;
+
+      const keyDocRef = doc(historyRef, keyData.key);
+
+      try {
+        const existingDocSnap = await getDoc(keyDocRef);
+        let shouldUpdate = false;
+        const REFRESH_INTERVAL_FOR_SAME_DATA_MS = 1 * 60 * 60 * 1000;
+
+        if (existingDocSnap.exists()) {
+          const existingData = existingDocSnap.data();
+
+          if (existingData.type !== keyData.type) shouldUpdate = true;
+          else if (keyData.type === 'generated') {
+            const existingValidStatus = existingData.expiresAt > Date.now();
+            const newValidStatus = keyData.expiresAt > Date.now();
+            if (
+              existingValidStatus !== newValidStatus ||
+              existingData.expiresAt !== keyData.expiresAt ||
+              (existingData.meta?.tier !== keyData.meta?.tier)
+            ) shouldUpdate = true;
+          } else if (keyData.type === 'validated') {
+            if (existingData.valid !== keyData.valid) shouldUpdate = true;
+            else if (!keyData.valid && existingData.reason !== keyData.reason) shouldUpdate = true;
+            else if (
+              keyData.valid &&
+              (existingData.expiresAt !== keyData.expiresAt ||
+               existingData.meta?.tier !== keyData.meta?.tier)
+            ) shouldUpdate = true;
+          }
+
+          if (Date.now() - existingData.timestamp > REFRESH_INTERVAL_FOR_SAME_DATA_MS)
+            shouldUpdate = true;
+
+          if (shouldUpdate) {
+            await setDoc(keyDocRef, { ...keyData, timestamp: Date.now() }, { merge: true });
+          }
+        } else {
+          await setDoc(keyDocRef, { ...keyData, timestamp: Date.now() });
+        }
+      } catch (e) {
+        console.error("Error saving key to Firestore history:", e);
+        showAlert("History Error", "Failed to save key to history. Please check console for details.");
+      }
+    }
+
+    function formatTimeRemaining(expiresAtMs) {
+        const now = Date.now();
+        const diffMs = expiresAtMs - now;
+
+        if (diffMs <= 0) return 'Expired';
+
+        const seconds = Math.floor(diffMs / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const hours = Math.floor(minutes / 60);
+        const days = Math.floor(hours / 24);
+
+        if (days > 0) return `Expires in ${days}d ${hours % 24}h`;
+        if (hours > 0) return `Expires in ${hours}h ${minutes % 60}m`;
+        if (minutes > 0) return `Expires in ${minutes}m`;
+        return `Expires in ${seconds}s`;
+    }
+
+    function renderKeyHistory() {
+        if (!isAuthReady) {
+            console.warn("Firebase not ready, cannot render key history.");
+            keyHistoryList.innerHTML = `<p id="no-history-message" style="text-align: center; color: var(--muted);">Firebase not initialized or user not authenticated. Please wait.</p>`;
+            clearHistoryBtn.classList.add('hidden');
+            return;
+        }
+        const historyRef = getKeyHistoryCollectionRef();
+        if (!historyRef) {
+            keyHistoryList.innerHTML = `<p id="no-history-message" style="text-align: center; color: var(--muted);">Firebase not initialized or user not authenticated. Please wait.</p>`;
+            clearHistoryBtn.classList.add('hidden');
+            return;
+        }
+
+        if (keyHistoryUnsubscribe) {
+            keyHistoryUnsubscribe();
+            keyHistoryUnsubscribe = null;
+        }
+
+        const q = query(historyRef, orderBy("timestamp", "desc"));
+        keyHistoryUnsubscribe = onSnapshot(q, (snapshot) => {
+            keyHistoryList.innerHTML = '';
+            currentHistoryItems = [];
+            if (snapshot.empty) {
+                noHistoryMessage.classList.remove('hidden');
+                clearHistoryBtn.classList.add('hidden');
+                return;
+            } else {
+                noHistoryMessage.classList.add('hidden');
+                clearHistoryBtn.classList.remove('hidden');
+            }
+
+            let allHistoryDocs = [];
+            snapshot.forEach(doc => {
+                const item = doc.data();
+                currentHistoryItems.push(item);
+                allHistoryDocs.push(item);
+            });
+
+            allHistoryDocs.sort((a, b) => {
+              const aCurrentValid = (a.type === 'generated' && a.expiresAt > Date.now()) || (a.type === 'validated' && a.valid && a.expiresAt > Date.now());
+              const bCurrentValid = (b.type === 'generated' && b.expiresAt > Date.now()) || (b.type === 'validated' && b.valid && b.expiresAt > Date.now());
+
+              if (aCurrentValid && !bCurrentValid) return -1;
+              if (!aCurrentValid && bCurrentValid) return 1;
+              return b.timestamp - a.timestamp;
+            });
+
+            allHistoryDocs.forEach(item => {
+                const li = document.createElement('li');
+                let statusTagHtml = '';
+                let detailsHtml = '';
+
+                if (item.type === 'generated') {
+                    const currentStatus = (item.expiresAt > Date.now()) ? 'valid' : 'invalid';
+                    statusTagHtml = `<span class="status-tag ${currentStatus}">${currentStatus === 'valid' ? 'GENERATED' : 'EXPIRED'}</span>`;
+                    const createdAtDate = new Date(item.createdAt);
+                    const expiresAtDate = new Date(item.expiresAt);
+                    const formattedExpiresLocal = isNaN(expiresAtDate.getTime()) ? 'Invalid Date' : expiresAtDate.toLocaleString();
+                    detailsHtml = `
+                        <small>Tier: ${item.meta ? item.meta.tier : 'N/A'}</small>
+                        <small>Created: ${createdAtDate.toLocaleString()}</small>
+                        <small>${formatTimeRemaining(item.expiresAt)} (${formattedExpiresLocal})</small>
+                    `;
+                } else if (item.type === 'validated') {
+                    const currentStatus = (item.valid && item.expiresAt > Date.now()) ? 'valid' : 'invalid';
+                    statusTagHtml = `<span class="status-tag ${currentStatus}">${currentStatus === 'valid' ? 'VALID' : 'INVALID'}</span>`;
+                    const validatedAtDate = new Date(item.validatedAt);
+                    const formattedValidatedLocal = isNaN(validatedAtDate.getTime()) ? 'Invalid Date' : validatedAtDate.toLocaleString();
+                    detailsHtml = `
+                        <small>Validated: ${formattedValidatedLocal}</small>
+                        ${currentStatus === 'valid' ?
+                            `<small>Tier: ${item.meta ? item.meta.tier : 'N/A'}</small>
+                             <small>${item.expiresAt ? formatTimeRemaining(item.expiresAt) + ` (${new Date(item.expiresAt).toLocaleString()})` : ''}</small>` :
+                            `<small>Reason: ${item.reason || 'N/A'}</small>`
+                        }
+                    `;
+                }
+
+                li.innerHTML = `
+                    <div>Key: <span class="key-value">${item.key}</span></div>
+                    ${statusTagHtml}
+                    ${detailsHtml}
+                    <small class="timestamp">Logged: ${new Date(item.timestamp).toLocaleString()}</small>
+                `;
+                keyHistoryList.appendChild(li);
+            });
+        }, (error) => {
+            console.error("Error listening to Firestore history:", error);
+            showAlert("History Error", "Failed to load key history in real-time.");
+            keyHistoryList.innerHTML = `<p id="no-history-message" style="text-align: center; color: var(--error-color);">Failed to load history.</p>`;
+        });
+    }
+
+    clearHistoryBtn.addEventListener('click', () => {
+        showAlert('Clear History?', 'Are you sure you want to clear all your key history? This action cannot be undone.');
+        modalOkBtn.onclick = async () => {
+            if (!isAuthReady) {
+                showAlert("Loading...", "Firebase not ready. Please try again.");
+                return;
+            }
+            const historyRef = getKeyHistoryCollectionRef();
+            if (!historyRef) return;
+
+            try {
+                const snapshot = await getDocs(historyRef);
+                const deletePromises = [];
+                snapshot.forEach(docToDelete => {
+                    deletePromises.push(deleteDoc(docToDelete.ref));
+                });
+                await Promise.all(deletePromises);
+                showAlert('History Cleared!', 'All your key history has been removed.');
+            } catch (e) {
+                console.error("Error clearing history:", e);
+                showAlert("Clear Failed", "Failed to clear key history.");
+            } finally {
+                customAlertModal.classList.remove('visible');
+                modalOkBtn.onclick = () => { customAlertModal.classList.remove('visible'); };
+            }
+        };
+    });
+
+    // Snowflake effect
+    const snowflakeCount = 30;
+    for (let i = 0; i < snowflakeCount; i++) {
+      const snowflake = document.createElement('div');
+      snowflake.classList.add('snowflake');
+      snowflake.style.left = Math.random() * 100 + 'vw';
+      snowflake.style.animationDuration = (5 + Math.random() * 15) + 's';
+      snowflake.style.fontSize = (8 + Math.random() * 12) + 'px';
+      snowflake.style.opacity = Math.random();
+      snowflake.innerText = '❄';
+      document.body.appendChild(snowflake);
+    }
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      fetchClientIP();
+      taskAndGetSection.style.display = 'block';
+    });
+
+    // Task event listeners
+    taskButtons.forEach((btn, index) => {
+      btn.addEventListener('click', () => startTask(index));
+    });
+
+    // Cleanup
+    window.addEventListener('beforeunload', () => {
+      Object.values(checkpointState.taskTimers).forEach(timer => {
+        if (timer) clearInterval(timer);
+      });
+      Object.values(checkpointState.taskWindows).forEach(window => {
+        if (window && !window.closed) window.close();
+      });
+      Object.values(checkpointState.taskCheckIntervals).forEach(interval => {
+        if (interval) clearInterval(interval);
+      });
+      if (historyRefreshInterval) clearInterval(historyRefreshInterval);
+    });
+
+  </script>
+</body>
+</html>
+
+
