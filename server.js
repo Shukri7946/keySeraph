@@ -14,8 +14,15 @@ const app = express()
 app.use(express.json())
 
 if (!admin.apps.length) {
-  admin.initializeApp({ credential: admin.credential.cert(serviceAccount) })
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+    ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON)
+    : require('./firebase-service-key.json')
+
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount)
+  })
 }
+
 
 const db = admin.firestore()
 db.settings({ ignoreUndefinedProperties: true })
@@ -177,7 +184,7 @@ function verifyJwt(token, baseSecret) {
 const issueLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 6, keyGenerator: (req) => req.body.userId || req.ip, message: { success: false, message: 'Too many requests' } })
 const validateLimiter = rateLimit({ windowMs: 60 * 1000, max: 40, keyGenerator: (req) => req.body.userId || req.ip, message: { success: false, message: 'Too many validation attempts' } })
 
-app.use(cors({ origin: [FRONTEND_URL, 'https://web.roblox.com', 'https://www.roblox.com'], credentials: true }))
+app.use(cors({ origin: [FRONTEND_URL, 'newkey-a32b0.firebaseapp.com', 'https://www.roblox.com', 'http://localhost:3000'], credentials: true }))
 app.set('trust proxy', true)
 
 const trapPaths = new Set(['/admin', '/root', '/console', '/manage', '/debug', '/config', '/.env', '/.git'])
@@ -214,7 +221,12 @@ app.use(async (req, res, next) => {
 
 async function getKeyByField(field, value) {
   try {
-    const snapshot = await db.collection('keys').where(field, '==', value).limit(1).get()
+    const snapshot = await db
+      .collection('keys')
+      .where(field, '==', value)
+      .limit(1)
+      .get()
+
     if (snapshot.empty) return null
     const doc = snapshot.docs[0]
     return { id: doc.id, ...doc.data() }
@@ -223,44 +235,77 @@ async function getKeyByField(field, value) {
   }
 }
 
+
 async function recordReplay(tokenHash, ttlMs = 10 * 60 * 1000) {
   try {
-    await db.collection('replays').doc(tokenHash).set({ at: Date.now(), expireAt: Date.now() + ttlMs }, { merge: true })
+    await db.collection('replays').doc(tokenHash).set(
+      {
+        at: Date.now(),
+        expireAt: Date.now() + ttlMs
+      },
+      { merge: true }
+    )
   } catch (e) {}
 }
+
 
 async function seenReplay(tokenHash) {
   try {
     const d = await db.collection('replays').doc(tokenHash).get()
     if (!d.exists) return false
     const data = d.data()
-    return data && data.at && data.expireAt && Date.now() < data.expireAt
-  } catch (e) { return false }
+    return (
+      data &&
+      data.at &&
+      data.expireAt &&
+      Date.now() < data.expireAt
+    )
+  } catch (e) {
+    return false
+  }
 }
 
 async function revokeKeyPropagation(keyId, meta = {}) {
   try {
-    await db.collection('revocations').doc(keyId).set({ revokedAt: Date.now(), meta })
+    await db.collection('revocations').doc(keyId).set({
+      revokedAt: Date.now(),
+      meta
+    })
     await sendAlert('key_revoked', { keyId, meta })
   } catch (e) {}
 }
 
+
 async function generateHoneyTokens(limit = 10) {
   try {
     const batch = db.batch()
+
     for (let i = 0; i < limit; i++) {
       const k = randChars(32)
       const sh = hashVal(k + Date.now())
       const doc = db.collection('decoys').doc(sh)
-      batch.set(doc, { kHash: sh, createdAt: Date.now(), fake: true }, { merge: true })
+
+      batch.set(
+        doc,
+        {
+          kHash: sh,
+          createdAt: Date.now(),
+          fake: true
+        },
+        { merge: true }
+      )
     }
+
     await batch.commit()
   } catch (e) {}
 }
 
 function thriftDelay(base = 80) {
-  return new Promise(r => setTimeout(r, base + Math.floor(Math.random() * 300)))
+  return new Promise((r) =>
+    setTimeout(r, base + Math.floor(Math.random() * 300))
+  )
 }
+
 
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'))
